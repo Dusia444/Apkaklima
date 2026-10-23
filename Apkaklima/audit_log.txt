@@ -1,0 +1,36 @@
+2026-11-24 20:48:30 UTC | SYSTEM | 127.0.0.1 | SYSTEM_INIT | Inicjalizacja dziennika zdarzeń bezpieczeństwa (Wariant 6 - łańcuch MD5) | SUKCES | 17b31b4c115e5ae4f5ab60ec5e7ce27b
+2026-11-24 21:29:10 UTC | admin | 127.0.0.1 | LOGIN_FAILED | Błędne hasło (próba 1/5) | BŁĄD | 31846326149b832ae1c1d884587b38e9
+2026-11-24 21:30:11 UTC | admin | 127.0.0.1 | LOGIN_SUCCESS | Pomyślne uwierzytelnienie użytkownika (rola: Administrator) | SUKCES | 0e1f83700fdc5faf83be8d5218fde4d5
+2026-11-24 21:40:43 UTC | admin | 127.0.0.1 | LOGIN_SUCCESS | Pomyślne uwierzytelnienie użytkownika (rola: Administrator) | SUKCES | 0c61de725eaaaac85cdefa0bc669d318
+2026-11-24 21:51:02 UTC | admin | 127.0.0.1 | LOGIN_SUCCESS | Pomyślne uwierzytelnienie użytkownika (rola: Administrator) | SUKCES | 33fbafbe0b5d04d30cf99d6c7783949e
+2026-11-24 21:52:12 UTC | admin | 127.0.0.1 | LOGIN_SUCCESS | Pomyślne uwierzytelnienie użytkownika (rola: Administrator) | SUKCES | dad027aa84f0359eed7249d2f839bade
+2026-11-24 21:52:47 UTC | admin | 127.0.0.1 | USER_BLOCKED | Zablokowano konto 'admin' | SUKCES | c0d9aac41db66d2bd11f72322051894c
+2026-11-24 21:52:49 UTC | admin | 127.0.0.1 | USER_UNBLOCKED | Odblokowano konto 'admin' | SUKCES | b8058e8ff635fe29ca547550036debd8
+2026-11-25 20:27:42 UTC | adin | 127.0.0.1 | LOGIN_CAPTCHA_FAIL | Niepoprawna lub wygasła odpowiedź CAPTCHA | BŁĄD | b7363ae000fd3c3688438214c7ddd1cf
+2026-11-25 20:27:57 UTC | admin | 127.0.0.1 | LOGIN_SUCCESS | Pomyślne uwierzytelnienie użytkownika (rola: Administrator) | SUKCES | 898d9d3ebd4f0dd218342fd045b79a9a
+2026-11-25 20:46:06 UTC | admin | 127.0.0.1 | LOGOUT | Wylogowanie użytkownika z systemu | SUKCES | 4ec73add7a1fe83929751bf89f2861d1
+2026-11-25 20:46:38 UTC | kierownik_anna | 127.0.0.1 | LOGIN_FAILED | Nieudane logowanie: Nieistniejący login | BŁĄD | d30667e7356743ef0fb57e9715559e4e
+2026-11-25 20:46:44 UTC | kierownik_anna | 127.0.0.1 | LOGIN_FAILED | Nieudane logowanie: Nieistniejący login | BŁĄD | 3945c05930c8185164b1c17cfa768a1c
+2026-11-25 20:47:14 UTC | kierownik_jan | 127.0.0.1 | LOGIN_SUCCESS | Pomyślne uwierzytelnienie użytkownika (rola: Kierownik) | SUKCES | 1f2266e08302361e9487b0ab34d34e42
+2026-11-25 20:47:42 UTC | kierownik_jan | 127.0.0.1 | LOGOUT | Wylogowanie użytkownika z systemu | SUKCES | c5359096c61f611c2fac0c397eca163a
+2026-11-25 20:48:06 UTC | admin | 127.0.0.1 | LOGIN_SUCCESS | Pomyślne uwierzytelnienie użytkownika (rola: Administrator) | SUKCES | 8c2c6256d20092f84039c3a957aa8622
+2026-11-25 20:48:13 UTC | admin | 127.0.0.1 | USER_BLOCKED | Zablokowano konto 'kierownik_jan' | SUKCES | caf342717d70a63e48a6e707db95d0c4
+2026-11-25 20:54:58 UTC | admin | 127.0.0.1 | LOGOUT | Wylogowanie użytkownika z systemu | SUKCES | 7f679469bac3f28c0f3c0f8705f3adfe
+2026-11-25 20:55:31 UTC | kierownik_jan | 127.0.0.1 | LOGIN_FAILED | Nieudane logowanie: Konto nieaktywne (zablokowane przez admina) | BŁĄD | c958bb6518481ab3144fe5cabbe6d619
+2026-11-25 20:55:38 UTC | kierownik_jan | 127.0.0.1 | LOGIN_FAILED | Nieudane logowanie: Konto nieaktywne (zablokowane przez admina) | BŁĄD | 99706b55bf5500981c56aa2b83f3f651
+2026-11-25 20:55:42 UTC | kierownik_jan | 127.0.0.1 | LOGIN_FAILED | Nieudane logowanie: Konto nieaktywne (zablokowane przez admina) | BŁĄD | 1effba9b7fffc5a956e4777d6d8a04eb
+2026-11-25 20:55:46 UTC | kierownik_jan | 127.0.0.1 | LOGIN_FAILED | Nieudane logowanie: Konto nieaktywne (zablokowane przez admina) | BŁĄD | 7019615bb62152a49a8cea6888fd7ef8
+2026-11-25 20:56:09 UTC | admin | 127.0.0.1 | LOGIN_SUCCESS | Pomyślne uwierzytelnienie użytkownika (rola: Administrator) | SUKCES | 1cb89b015e7b35460a336c4b739eb161
+2026-11-25 20:57:07 UTC | admin | 127.0.0.1 | LOG_INTEGRITY_VERIFIED | Uruchomiono weryfikację łańcucha MD5: WYKRYTO INGERENCJĘ! Niezgodność łańcucha MD5 w linii nr 2 (wpis zmodyfikowany lub poprzedni wpis został usunięty). | ALERT | 75db85096a5e127bab6d33fd0ac8fe92
+2026-11-25 20:59:58 UTC | admin | 127.0.0.1 | LOG_EXPORTED | Wyeksportowano dziennik zdarzeń bezpieczeństwa do pliku audit_log.txt | SUKCES | a5292899ae28e9fcd17a377dcfad8b5a
+2026-11-25 21:15:07 UTC | admin | 127.0.0.1 | LOGOUT | Wylogowanie użytkownika z systemu | SUKCES | 61bd217405872a7c0fe954878707da44
+2026-11-25 21:16:15 UTC | instalator_piotr | 127.0.0.1 | LOGIN_SUCCESS | Pomyślne uwierzytelnienie użytkownika (rola: Redaktor) | SUKCES | cc1cafc522dd60ab7fa7a25a616bbab2
+2026-11-25 21:16:18 UTC | instalator_piotr | 127.0.0.1 | LOGOUT | Wylogowanie użytkownika z systemu | SUKCES | 1170d7503217349d6e89558b99cba6ab
+2026-11-25 21:16:34 UTC | instalator_piotr | 127.0.0.1 | LOGIN_FAILED | Błędne hasło (próba 1/5) | BŁĄD | 5dea78a3dbc8155ffa2d505935c1785a
+2026-11-25 21:16:45 UTC | instalator_piotr | 127.0.0.1 | LOGIN_FAILED | Błędne hasło (próba 2/5) | BŁĄD | 7624f548464a1e6762ea3249c5459ccd
+2026-11-25 21:16:51 UTC | instalator_piotr | 127.0.0.1 | LOGIN_FAILED | Błędne hasło (próba 3/5) | BŁĄD | eed55cc18ccc0e040fa6f0f25aa18265
+2026-11-25 21:16:57 UTC | instalator_piotr | 127.0.0.1 | LOGIN_FAILED | Błędne hasło (próba 4/5) | BŁĄD | 1a2357ecb9a11e57e4d7f46fdc8367a3
+2026-11-25 21:17:01 UTC | instalator_piotr | 127.0.0.1 | LOGIN_FAILED | Błędne hasło (próba 5/5) | BŁĄD | 4b0b7eea7803ee696e49290e7e56f1d3
+2026-11-25 21:17:01 UTC | instalator_piotr | 127.0.0.1 | SECURITY_ALERT | [BRUTE-FORCE (5 błędów / 5 min)] Wykryto 5 nieudanych prób logowania na konto 'instalator_piotr' w ciągu 5 minut (ostatnie IP: 127.0.0.1). | ALERT | 93cd88579768e63cedbee6d70ccaf935
+2026-11-25 21:17:01 UTC | instalator_piotr | 127.0.0.1 | ACCOUNT_LOCKED | Automatyczna blokada konta na 15 min po 5 błędnych próbach | SUKCES | 53e8879ac6f216ddd04d6c9c2ce73b03
+2026-11-25 21:18:10 UTC | admin | 127.0.0.1 | LOGIN_SUCCESS | Pomyślne uwierzytelnienie użytkownika (rola: Administrator) | SUKCES | badf2dd56bd0be4d6bbe18ffa8e65721

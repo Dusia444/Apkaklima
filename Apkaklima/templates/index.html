@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apkaklima — System Zarządzania Montażami HVAC</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #0f172a;
+            --border-color: #334155;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --accent: #38bdf8;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #ef4444;
+            --success: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- EKRAN LOGOWANIA --- */
+        .login-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .brand-logo {
+            width: 54px;
+            height: 54px;
+            margin: 0 auto 12px;
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.35);
+        }
+
+        .brand-header h1 {
+            font-size: 1.55rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+        }
+
+        .brand-header p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+            .form-group label {
+                display: block;
+                font-size: 0.85rem;
+                font-weight: 600;
+                color: #cbd5e1;
+                margin-bottom: 6px;
+            }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 13px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 0.93rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+            .form-control:focus {
+                outline: none;
+                border-color: var(--accent);
+                box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+            }
+
+        .captcha-box {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+        }
+
+        .captcha-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .captcha-question {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .btn-refresh {
+            background: transparent;
+            border: 1px solid #475569;
+            color: #cbd5e1;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+            .btn-refresh:hover {
+                background: #334155;
+            }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+            .btn-primary:hover:not(:disabled) {
+                opacity: 0.94;
+            }
+
+            .btn-primary:disabled {
+                background: #475569;
+                cursor: not-allowed;
+            }
+
+        .error-alert {
+            display: none;
+            background: rgba(127, 29, 29, 0.85);
+            border: 1px solid #ef4444;
+            color: #fecaca;
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            margin-bottom: 16px;
+        }
+
+        /* --- WIDOK APLIKACJI  --- */
+        .app-container {
+            display: none;
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 14px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+            .topbar-brand .mini-logo {
+                width: 36px;
+                height: 36px;
+                background: linear-gradient(135deg, #0284c7, #2563eb);
+                border-radius: 9px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 18px;
+            }
+
+        .user-badge {
+            background: #0f172a;
+            border: 1px solid #475569;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+        }
+
+        .btn-logout {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .alert-banner {
+            background: #7f1d1d;
+            border: 2px solid #ef4444;
+            color: #fef2f2;
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 9px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+            .nav-btn.active {
+                background: var(--primary);
+                border-color: var(--primary);
+            }
+
+        .panel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        /* --- FORMULARZ REJESTRACJI INSTALACJI --- */
+        .install-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .install-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .units-section-box {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px dashed #475569;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+
+        .units-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+            .units-section-header h4 {
+                font-size: 0.95rem;
+                color: #e2e8f0;
+            }
+
+        .btn-add-unit {
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .btn-add-unit:hover {
+                background: #0369a1;
+            }
+
+        .unit-row {
+            display: grid;
+            grid-template-columns: 1.1fr 1.1fr 1fr 38px;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .unit-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .unit-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .btn-remove-unit {
+            background: #ef4444;
+            color: white;
+            border: none;
+            height: 38px;
+            width: 38px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .btn-remove-unit:hover {
+                background: #dc2626;
+            }
+
+        .file-upload-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 14px;
+        }
+
+        .btn-save-install {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .btn-save-install:hover {
+                background: #0369a1;
+            }
+
+        /* ---  DZIENNIK --- */
+        .log-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            margin-top: 14px;
+        }
+
+            .log-table th, .log-table td {
+                border: 1px solid var(--border-color);
+                padding: 9px 10px;
+                text-align: left;
+                vertical-align: top;
+            }
+
+            .log-table th {
+                background: #0f172a;
+                color: #e2e8f0;
+            }
+
+        .badge-sukces {
+            background: #166534;
+            color: #dcfce7;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .badge-blad {
+            background: #991b1b;
+            color: #fee2e2;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .badge-alert {
+            background: #b45309;
+            color: #fef3c7;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .hash-cell {
+            font-family: monospace;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            word-break: break-all;
+        }
+
+        .integrity-box {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 12px 0;
+            font-weight: 600;
+            display: none;
+        }
+
+        .integrity-ok {
+            background: #14532d;
+            border: 1px solid #22c55e;
+            color: #dcfce7;
+        }
+
+        .integrity-fail {
+            background: #7f1d1d;
+            border: 1px solid #ef4444;
+            color: #fee2e2;
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+            background: #0f172a;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-top: 14px;
+        }
+
+            .filter-bar label {
+                display: block;
+                font-size: 0.78rem;
+                color: var(--text-muted);
+                margin-bottom: 4px;
+            }
+
+            .filter-bar input, .filter-bar select {
+                padding: 7px 10px;
+                background: var(--bg-card);
+                border: 1px solid #475569;
+                color: var(--text-main);
+                border-radius: 6px;
+            }
+
+        .photo-thumb {
+            width: 68px;
+            height: 68px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            margin-right: 6px;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- EKRAN LOGOWANIA -->
+    <div id="loginSection" class="login-wrapper">
+        <div class="login-card">
+            <div class="brand-header">
+                <div class="brand-logo">❄️</div>
+                <h1>Apkaklima</h1>
+            </div>
+
+            <div id="loginError" class="error-alert"></div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <!-- HONEYPOT  -->
+                <div style="position:absolute; left:-9999px;" aria-hidden="true">
+                    <label for="extra_security_field">Dodatkowa weryfikacja</label>
+                    <input type="text" id="extra_security_field" name="extra_security_verification" tabindex="-1" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="loginInput">Login użytkownika</label>
+                    <input type="text" id="loginInput" class="form-control" placeholder="Wpisz swój login" required autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label for="passwordInput">Hasło</label>
+                    <input type="password" id="passwordInput" class="form-control" placeholder="•••••••••••••••" required autocomplete="current-password">
+                </div>
+
+                <div class="captcha-box">
+                    <div class="captcha-header">
+                        <span id="captchaQuestionLabel" class="captcha-question">Ładowanie wyzwania...</span>
+                        <button type="button" class="btn-refresh" onclick="loadCaptcha()">Odśwież</button>
+                    </div>
+                    <input type="text" id="captchaAnswerInput" class="form-control" placeholder="Wpisz wynik działania" required autocomplete="off">
+                </div>
+
+                <button type="submit" id="loginSubmitBtn" class="btn-primary">Zaloguj się</button>
+            </form>
+        </div>
+    </div>
+
+   
+    <div id="appSection" class="app-container">
+        <header class="topbar">
+            <div class="topbar-brand">
+                <div class="mini-logo">❄️</div>
+                <div>
+                    <strong style="font-size:1.1rem;">Apkaklima</strong>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span id="userInfoBadge" class="user-badge"></span>
+                <button onclick="logout()" class="btn-logout">Wyloguj</button>
+            </div>
+        </header>
+
+        
+        <div id="appAlertBanner" class="alert-banner">
+            <div>
+                <strong id="appAlertTitle">ALERT BEZPIECZEŃSTWA</strong>
+                <div id="appAlertBody" style="font-size:0.9rem; margin-top:4px;"></div>
+            </div>
+            <button onclick="markNotificationsRead()" style="background:#ef4444; color:white; border:none; padding:7px 14px; border-radius:6px; font-weight:600; cursor:pointer;">Oznacz jako przeczytane</button>
+        </div>
+
+        <nav class="nav-tabs">
+            <button class="nav-btn" id="tabInstallationsBtn" onclick="switchTab('installations')">Rejestr Instalacji</button>
+            <button class="nav-btn" id="tabPasswordBtn" onclick="switchTab('password')">Zmiana Hasła</button>
+            <button class="nav-btn" id="tabAuditBtn" onclick="switchTab('audit')" style="display:none;">Dziennik Zdarzeń</button>
+            <button class="nav-btn" id="tabAdminBtn" onclick="switchTab('admin')" style="display:none;">Panel Administratora</button>
+        </nav>
+
+        <!-- ZAKŁADKA INSTALACJE -->
+        <div id="tab-installations" class="tab-content">
+            <div id="addInstallationBox" class="panel-card">
+                <h3 style="margin-bottom:18px; font-size:1.2rem;">Rejestracja nowej instalacji klimatyzacji</h3>
+                <form id="installationForm" onsubmit="addInstallation(event)">
+                    <div class="install-grid-2">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="instClient">Klient / Obiekt:</label>
+                            <input type="text" id="instClient" class="form-control"  required>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="instAddress">Adres montażu:</label>
+                            <input type="text" id="instAddress" class="form-control"  required>
+                        </div>
+                    </div>
+
+                    <div class="install-grid-2">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="instRefrigerant">Czynnik chłodniczy:</label>
+                            <select id="instRefrigerant" class="form-control">
+                                <option value="R32">R32</option>
+                                <option value="R410A">R410A</option>
+                                <option value="R290">R290</option>
+                                <option value="R407C">R407C</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="instDate">Data wykonania:</label>
+                            <input type="date" id="instDate" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="units-section-box">
+                        <div class="units-section-header">
+                            <h4>Zamontowane jednostki klimatyzacji:</h4>
+                            <button type="button" class="btn-add-unit" onclick="addUnitRow()">+ Dodaj kolejną jednostkę</button>
+                        </div>
+                        <div id="unitsContainer"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="instPhotos">Zdjęcia z montażu:</label>
+                        <div class="file-upload-box">
+                            <input type="file" id="instPhotos" accept="image/*" multiple style="color:#cbd5e1;">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="instNotes">Uwagi techniczne:</label>
+                        <input type="text" id="instNotes" class="form-control" placeholder="np. brak lub dodatkowe informacje o próbie szczelności">
+                    </div>
+
+                    <button type="submit" class="btn-save-install">Zapisz pełny montaż w bazie</button>
+                </form>
+            </div>
+            <div id="installationsList"></div>
+        </div>
+
+        <!-- ZAKŁADKA ZMIANA HASŁA -->
+        <div id="tab-password" class="tab-content" style="display:none; max-width:460px;">
+            <div class="panel-card">
+                <h3 style="margin-bottom:14px;">Zmiana Hasła</h3>
+                <div id="pwdMsg" style="margin-bottom:12px; font-weight:600;"></div>
+                <form onsubmit="handleChangePassword(event)">
+                    <input type="hidden" id="changePasswordCaptchaToken" value="DEV_TEST_BYPASS_TOKEN">
+                    <div class="form-group">
+                        <label>Aktualne hasło</label>
+                        <input type="password" id="oldPwd" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nowe hasło (min. 15 znaków)</label>
+                        <input type="password" id="newPwd" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Powtórz nowe hasło</label>
+                        <input type="password" id="confirmPwd" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Zmień hasło</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ZAKŁADKA DZIENNIK -->
+        <div id="tab-audit" class="tab-content" style="display:none;">
+            <div class="panel-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <h2 style="font-size:1.25rem; margin-bottom:4px;">Dziennik Zdarzeń Bezpieczeństwa (audit_log.txt)</h2>
+                        <small style="color:var(--text-muted);">Format: plik tekstowy | Integralność: łańcuch MD5 | Tryb tylko do odczytu</small>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button onclick="verifyLogIntegrity()" style="background:#0284c7; color:white; border:none; padding:9px 14px; border-radius:8px; font-weight:600; cursor:pointer;">Weryfikuj integralność (MD5)</button>
+                        <button onclick="exportAuditLogs()" style="background:#059669; color:white; border:none; padding:9px 14px; border-radius:8px; font-weight:600; cursor:pointer;">Eksportuj do pliku (.txt)</button>
+                    </div>
+                </div>
+
+                <div id="integrityResultBox" class="integrity-box"></div>
+
+                <div class="filter-bar">
+                    <div>
+                        <label>Użytkownik</label>
+                        <input type="text" id="filterLogUser" placeholder="np. admin">
+                    </div>
+                    <div>
+                        <label>Typ zdarzenia</label>
+                        <select id="filterLogAction">
+                            <option value="">-- Wszystkie zdarzenia --</option>
+                            <option value="LOGIN_SUCCESS">LOGIN_SUCCESS</option>
+                            <option value="LOGIN_FAILED">LOGIN_FAILED</option>
+                            <option value="LOGIN_ON_LOCKED_ACCOUNT">LOGIN_ON_LOCKED_ACCOUNT</option>
+                            <option value="ACCOUNT_LOCKED">ACCOUNT_LOCKED</option>
+                            <option value="SECURITY_ALERT">SECURITY_ALERT</option>
+                            <option value="HONEYTOKEN_LOGIN">HONEYTOKEN_LOGIN</option>
+                            <option value="HONEYTOKEN_FILE_ACCESS">HONEYTOKEN_FILE_ACCESS</option>
+                            <option value="PASSWORD_CHANGED">PASSWORD_CHANGED</option>
+                            <option value="PASSWORD_CHANGE_FAILED">PASSWORD_CHANGE_FAILED</option>
+                            <option value="USER_CREATED">USER_CREATED</option>
+                            <option value="USER_BLOCKED">USER_BLOCKED</option>
+                            <option value="USER_DELETED">USER_DELETED</option>
+                            <option value="ROLE_CHANGED">ROLE_CHANGED</option>
+                            <option value="SETTINGS_CHANGED">SETTINGS_CHANGED</option>
+                            <option value="ACCESS_DENIED">ACCESS_DENIED</option>
+                            <option value="LOG_INTEGRITY_VERIFIED">LOG_INTEGRITY_VERIFIED</option>
+                            <option value="LOG_EXPORTED">LOG_EXPORTED</option>
+                            <option value="LOGOUT">LOGOUT</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Data (RRRR-MM-DD)</label>
+                        <input type="date" id="filterLogDate">
+                    </div>
+                    <div>
+                        <button onclick="loadAuditLogs()" style="background:#3b82f6; color:white; border:none; padding:8px 14px; border-radius:6px; font-weight:600; cursor:pointer;">Filtruj</button>
+                        <button onclick="resetLogFilters()" style="background:#475569; color:white; border:none; padding:8px 12px; border-radius:6px; cursor:pointer;">Wyczyść</button>
+                    </div>
+                </div>
+
+                <div style="overflow-x:auto;">
+                    <table class="log-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Czas (UTC)</th>
+                                <th>Użytkownik</th>
+                                <th>Adres IP</th>
+                                <th>Akcja</th>
+                                <th>Opis zdarzenia</th>
+                                <th>Wynik</th>
+                                <th>Skrót MD5 (łańcuch)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditLogsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ZAKŁADKA PANEL ADMIN-->
+        <div id="tab-admin" class="tab-content" style="display:none;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+                <div class="panel-card">
+                    <h3 style="margin-bottom:14px;">Polityka Bezpieczeństwa</h3>
+                    <form onsubmit="saveAdminSettings(event)">
+                        <div class="form-group">
+                            <label>Min. długość hasła:</label>
+                            <input type="number" id="setMinLen" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Max błędnych logowań przed blokadą:</label>
+                            <input type="number" id="setMaxFails" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Czas blokady konta (min):</label>
+                            <input type="number" id="setLockDur" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Limit prób z jednego IP (Password Spraying):</label>
+                            <input type="number" id="setMaxIp" class="form-control">
+                        </div>
+                        <button type="submit" class="btn-primary">Zapisz ustawienia</button>
+                    </form>
+                </div>
+
+                <div class="panel-card">
+                    <h3 style="margin-bottom:14px;">Dodaj nowego użytkownika</h3>
+                    <form onsubmit="createUser(event)">
+                        <div class="form-group">
+                            <label>Login:</label>
+                            <input type="text" id="newUserLogin" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Rola:</label>
+                            <select id="newUserRole" class="form-control">
+                                <option value="Czytelnik">Czytelnik</option>
+                                <option value="Redaktor">Redaktor</option>
+                                <option value="Kierownik">Kierownik</option>
+                                <option value="Audytor">Audytor (tylko odczyt logów)</option>
+                                <option value="Administrator">Administrator</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary" style="background:#16a34a;">Utwórz konto</button>
+                    </form>
+                    <div id="otpResultBox" style="margin-top:12px; color:#4ade80; font-family:monospace;"></div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <h3 style="margin-bottom:10px;">Lista użytkowników</h3>
+                <table class="log-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Login</th>
+                            <th>Rola</th>
+                            <th>Status</th>
+                            <th>Błędne próby</th>
+                            <th>Akcje</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminUsersBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUserRole = null;
+        let lockTimerInterval = null;
+        let notifPollInterval = null;
+
+        function initInstallFormDefaults() {
+            const dateInput = document.getElementById('instDate');
+            if (dateInput && !dateInput.value) {
+                dateInput.value = new Date().toISOString().split('T')[0];
+            }
+            const container = document.getElementById('unitsContainer');
+            if (container && container.children.length === 0) {
+                addUnitRow('Jednostka zewnętrzna (Agregat)', '', '');
+                addUnitRow('Jednostka wewnętrzna (Salon)', '', '');
+            }
+        }
+
+        function addUnitRow(defaultType = '', defaultModel = '', defaultSerial = '') {
+            const container = document.getElementById('unitsContainer');
+            const row = document.createElement('div');
+            row.className = 'unit-row';
+            row.innerHTML = `
+                    <input type="text" class="form-control unit-type" placeholder="Typ (np. Jednostka zewnętrzna)" value="${defaultType}" required>
+                    <input type="text" class="form-control unit-model" placeholder="Model (np. GREE PULAR PRO 7kW)" value="${defaultModel}" required>
+                    <input type="text" class="form-control unit-serial" placeholder="Numer seryjny" value="${defaultSerial}" required>
+                    <button type="button" class="btn-remove-unit" title="Usuń jednostkę" onclick="removeUnitRow(this)">✕</button>
+                `;
+            container.appendChild(row);
+        }
+
+        function removeUnitRow(btn) {
+            const container = document.getElementById('unitsContainer');
+            if (container.children.length > 1) {
+                btn.parentElement.remove();
+            } else {
+                alert('Instalacja musi zawierać co najmniej jedną jednostkę.');
+            }
+        }
+
+        async function loadCaptcha() {
+            const res = await fetch('/api/captcha/challenge');
+            const data = await res.json();
+            document.getElementById('captchaQuestionLabel').textContent = data.question;
+            document.getElementById('captchaAnswerInput').value = '';
+        }
+
+        async function checkAuth() {
+            const res = await fetch('/api/me');
+            if (res.ok) {
+                const me = await res.json();
+                currentUserRole = me.role;
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('appSection').style.display = 'block';
+                document.getElementById('userInfoBadge').textContent = `${me.login} (${me.role})`;
+
+                const canAudit = (me.role === 'Administrator' || me.role === 'Audytor');
+                document.getElementById('tabAuditBtn').style.display = canAudit ? 'inline-block' : 'none';
+                document.getElementById('tabAdminBtn').style.display = (me.role === 'Administrator') ? 'inline-block' : 'none';
+                document.getElementById('addInstallationBox').style.display = ['Administrator', 'Kierownik', 'Redaktor'].includes(me.role) ? 'block' : 'none';
+
+                initInstallFormDefaults();
+
+                if (canAudit) {
+                    loadNotifications();
+                    if (!notifPollInterval) notifPollInterval = setInterval(loadNotifications, 5000);
+                }
+
+                if (me.role === 'Audytor') {
+                    switchTab('audit');
+                } else {
+                    switchTab('installations');
+                }
+            } else {
+                document.getElementById('loginSection').style.display = 'flex';
+                document.getElementById('appSection').style.display = 'none';
+                loadCaptcha();
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const errBox = document.getElementById('loginError');
+            errBox.style.display = 'none';
+
+            const payload = {
+                login: document.getElementById('loginInput').value,
+                password: document.getElementById('passwordInput').value,
+                captchaAnswer: document.getElementById('captchaAnswerInput').value,
+                extra_security_verification: document.getElementById('extra_security_field').value
+            };
+
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                await checkAuth();
+            } else {
+                errBox.style.display = 'block';
+                errBox.textContent = data.error || 'Błąd logowania';
+                if (data.remainingSeconds) {
+                    startLockCountdown(data.remainingSeconds);
+                }
+                loadCaptcha();
+            }
+        }
+
+        function startLockCountdown(seconds) {
+            if (lockTimerInterval) clearInterval(lockTimerInterval);
+            const btn = document.getElementById('loginSubmitBtn');
+            const errBox = document.getElementById('loginError');
+            btn.disabled = true;
+            let rem = seconds;
+            lockTimerInterval = setInterval(() => {
+                rem--;
+                if (rem <= 0) {
+                    clearInterval(lockTimerInterval);
+                    btn.disabled = false;
+                    errBox.style.display = 'none';
+                } else {
+                    const m = Math.floor(rem / 60);
+                    const s = rem % 60;
+                    errBox.textContent = `Konto zablokowane. Pozostały czas blokady: ${m}m ${s}s.`;
+                }
+            }, 1000);
+        }
+
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST' });
+            if (notifPollInterval) clearInterval(notifPollInterval);
+            notifPollInterval = null;
+            document.getElementById('appAlertBanner').style.display = 'none';
+            checkAuth();
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('tab-' + tabName).style.display = 'block';
+            const activeBtn = document.getElementById('tab' + tabName.charAt(0).toUpperCase() + tabName.slice(1) + 'Btn');
+            if (activeBtn) activeBtn.classList.add('active');
+
+            if (tabName === 'installations') loadInstallations();
+            if (tabName === 'audit') loadAuditLogs();
+            if (tabName === 'admin') loadAdminPanel();
+        }
+
+        async function loadAuditLogs() {
+            const user = encodeURIComponent(document.getElementById('filterLogUser').value);
+            const action = encodeURIComponent(document.getElementById('filterLogAction').value);
+            const date = encodeURIComponent(document.getElementById('filterLogDate').value);
+
+            const res = await fetch(`/api/audit-logs?user=${user}&action=${action}&date=${date}`);
+            if (!res.ok) return;
+            const logs = await res.json();
+
+            const tbody = document.getElementById('auditLogsTableBody');
+            tbody.innerHTML = logs.map(l => {
+                let badgeClass = 'badge-sukces';
+                if (l.status === 'BŁĄD') badgeClass = 'badge-blad';
+                if (l.status === 'ALERT') badgeClass = 'badge-alert';
+                return `
+                        <tr>
+                            <td>${l.lineNumber}</td>
+                            <td style="white-space:nowrap;">${l.timestamp}</td>
+                            <td><strong>${l.user}</strong></td>
+                            <td>${l.ip}</td>
+                            <td><code>${l.action}</code></td>
+                            <td>${l.description}</td>
+                            <td><span class="${badgeClass}">${l.status}</span></td>
+                            <td class="hash-cell">${l.hash}</td>
+                        </tr>
+                    `;
+            }).join('');
+        }
+
+        function resetLogFilters() {
+            document.getElementById('filterLogUser').value = '';
+            document.getElementById('filterLogAction').value = '';
+            document.getElementById('filterLogDate').value = '';
+            loadAuditLogs();
+        }
+
+        async function verifyLogIntegrity() {
+            const res = await fetch('/api/audit-logs/verify', { method: 'POST' });
+            const data = await res.json();
+            const box = document.getElementById('integrityResultBox');
+            box.style.display = 'block';
+            box.className = 'integrity-box ' + (data.intact ? 'integrity-ok' : 'integrity-fail');
+            box.textContent = data.message;
+            loadAuditLogs();
+        }
+
+        function exportAuditLogs() {
+            window.location.href = '/api/audit-logs/export';
+            setTimeout(loadAuditLogs, 600);
+        }
+
+        async function loadNotifications() {
+            const res = await fetch('/api/notifications');
+            if (!res.ok) return;
+            const list = await res.json();
+            const unread = list.filter(n => n.is_read === 0);
+            const banner = document.getElementById('appAlertBanner');
+            if (unread.length > 0) {
+                banner.style.display = 'flex';
+                document.getElementById('appAlertTitle').textContent = `ALERT BEZPIECZEŃSTWA (${unread.length} nieprzeczytane): ${unread[0].rule_name}`;
+                document.getElementById('appAlertBody').textContent = `${unread[0].message} [${unread[0].created_at}]`;
+            } else {
+                banner.style.display = 'none';
+            }
+        }
+
+        async function markNotificationsRead() {
+            await fetch('/api/notifications/mark-read', { method: 'POST' });
+            document.getElementById('appAlertBanner').style.display = 'none';
+        }
+
+        async function handleChangePassword(e) {
+            e.preventDefault();
+            const res = await fetch('/api/change-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    oldPassword: document.getElementById('oldPwd').value,
+                    newPassword: document.getElementById('newPwd').value,
+                    confirmPassword: document.getElementById('confirmPwd').value,
+                    recaptchaToken: document.getElementById('changePasswordCaptchaToken').value
+                })
+            });
+            const data = await res.json();
+            const msgBox = document.getElementById('pwdMsg');
+            msgBox.style.color = res.ok ? '#4ade80' : '#f87171';
+            msgBox.textContent = data.message || data.error;
+        }
+
+        async function loadInstallations() {
+            const res = await fetch('/api/installations');
+            if (!res.ok) return;
+            const items = await res.json();
+            const container = document.getElementById('installationsList');
+            if (items.length === 0) {
+                container.innerHTML = '<div class="panel-card" style="color:var(--text-muted);">Brak zarejestrowanych instalacji.</div>';
+                return;
+            }
+            container.innerHTML = items.map(i => {
+                const unitsHtml = (i.units || []).map(u => `
+                        <li style="margin-left:18px; color:#cbd5e1; font-size:0.88rem;">
+                            <strong>${u.type || 'Jednostka'}:</strong> ${u.model || '-'} (S/N: <code>${u.serial || '-'}</code>)
+                        </li>
+                    `).join('');
+
+                const photosHtml = (i.photos || []).map(p => `
+                        <a href="/static/uploads/${p}" target="_blank">
+                            <img src="/static/uploads/${p}" class="photo-thumb" alt="Zdjęcie montażu">
+                        </a>
+                    `).join('');
+
+                const canApprove = ['Administrator', 'Kierownik'].includes(currentUserRole) && i.status !== 'Zaakceptowany (Odebrany)';
+                const canDelete = currentUserRole === 'Administrator';
+
+                return `
+                        <div class="panel-card" style="margin-bottom:14px;">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+                                <div>
+                                    <strong style="font-size:1.05rem;">#${i.id} ${i.client_name}</strong> — ${i.address}<br>
+                                    <small style="color:var(--text-muted);">Data: ${i.install_date} | Czynnik: ${i.refrigerant} | Dodał: ${i.installed_by} | Status: <strong style="color:#38bdf8;">${i.status}</strong></small>
+                                </div>
+                                <div style="display:flex; gap:6px;">
+                                    ${canApprove ? `<button onclick="approveInstallation(${i.id})" style="background:#16a34a; color:white; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-size:0.82rem;">Akceptuj odbiór</button>` : ''}
+                                    ${canDelete ? `<button onclick="deleteInstallation(${i.id})" style="background:#dc2626; color:white; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-size:0.82rem;">Usuń</button>` : ''}
+                                </div>
+                            </div>
+                            <ul style="margin-top:8px;">${unitsHtml}</ul>
+                            ${i.notes ? `<div style="margin-top:8px; font-size:0.85rem; color:#94a3b8;"><strong>Uwagi techniczne:</strong> ${i.notes}</div>` : ''}
+                            ${photosHtml ? `<div style="margin-top:8px;">${photosHtml}</div>` : ''}
+                        </div>
+                    `;
+            }).join('');
+        }
+
+        async function addInstallation(e) {
+            e.preventDefault();
+            const unitRows = document.querySelectorAll('#unitsContainer .unit-row');
+            const units = [];
+            unitRows.forEach(row => {
+                const type = row.querySelector('.unit-type').value.trim();
+                const model = row.querySelector('.unit-model').value.trim();
+                const serial = row.querySelector('.unit-serial').value.trim();
+                if (type || model || serial) {
+                    units.push({ type, model, serial });
+                }
+            });
+
+            const fd = new FormData();
+            fd.append('clientName', document.getElementById('instClient').value);
+            fd.append('address', document.getElementById('instAddress').value);
+            fd.append('refrigerant', document.getElementById('instRefrigerant').value);
+            fd.append('installDate', document.getElementById('instDate').value);
+            fd.append('notes', document.getElementById('instNotes').value);
+            fd.append('units', JSON.stringify(units));
+
+            const photoInput = document.getElementById('instPhotos');
+            if (photoInput && photoInput.files) {
+                for (let f of photoInput.files) {
+                    fd.append('photos', f);
+                }
+            }
+
+            const res = await fetch('/api/installations', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (res.ok) {
+                e.target.reset();
+                document.getElementById('unitsContainer').innerHTML = '';
+                initInstallFormDefaults();
+                loadInstallations();
+            } else {
+                alert(data.error || 'Błąd zapisu montażu.');
+            }
+        }
+
+        async function approveInstallation(id) {
+            await fetch(`/api/installations/${id}/approve`, { method: 'PATCH' });
+            loadInstallations();
+        }
+
+        async function deleteInstallation(id) {
+            if (!confirm('Usunąć ten protokół montażu?')) return;
+            await fetch(`/api/installations/${id}`, { method: 'DELETE' });
+            loadInstallations();
+        }
+
+        async function loadAdminPanel() {
+            const sRes = await fetch('/api/admin/settings');
+            if (sRes.ok) {
+                const s = await sRes.json();
+                document.getElementById('setMinLen').value = s.min_password_length;
+                document.getElementById('setMaxFails').value = s.max_failed_logins;
+                document.getElementById('setLockDur').value = s.lockout_duration_minutes;
+                document.getElementById('setMaxIp').value = s.max_ip_attempts;
+            }
+            const uRes = await fetch('/api/admin/users');
+            if (uRes.ok) {
+                const users = await uRes.json();
+                document.getElementById('adminUsersBody').innerHTML = users.map(u => `
+                        <tr>
+                            <td>${u.id}</td>
+                            <td>${u.login} ${u.isHoneytoken ? '<span class="badge-alert">HONEYTOKEN</span>' : ''}</td>
+                            <td>${u.role}</td>
+                            <td>${u.isActive ? 'Aktywny' : 'Zablokowany'}</td>
+                            <td>${u.failedAttempts}</td>
+                            <td>
+                                <button onclick="toggleUserBlock(${u.id}, ${!u.isActive})" style="padding:4px 8px; border-radius:4px; cursor:pointer;">${u.isActive ? 'Zablokuj' : 'Odblokuj'}</button>
+                                ${u.login !== 'admin' ? `<button onclick="deleteUser(${u.id})" style="padding:4px 8px; border-radius:4px; background:#dc2626; color:white; border:none; cursor:pointer;">Usuń</button>` : ''}
+                            </td>
+                        </tr>
+                    `).join('');
+            }
+        }
+
+        async function saveAdminSettings(e) {
+            e.preventDefault();
+            await fetch('/api/admin/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    minPasswordLength: document.getElementById('setMinLen').value,
+                    maxFailedLogins: document.getElementById('setMaxFails').value,
+                    lockoutDurationMinutes: document.getElementById('setLockDur').value,
+                    maxIpAttempts: document.getElementById('setMaxIp').value
+                })
+            });
+            alert('Ustawienia zapisane.');
+        }
+
+        async function createUser(e) {
+            e.preventDefault();
+            const res = await fetch('/api/admin/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    login: document.getElementById('newUserLogin').value,
+                    role: document.getElementById('newUserRole').value
+                })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                document.getElementById('otpResultBox').textContent = `Hasło OTP: ${data.generatedOTP}`;
+                loadAdminPanel();
+            } else {
+                alert(data.error);
+            }
+        }
+
+        async function toggleUserBlock(id, active) {
+            await fetch(`/api/admin/users/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ isActive: active })
+            });
+            loadAdminPanel();
+        }
+
+        async function deleteUser(id) {
+            await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+            loadAdminPanel();
+        }
+
+        checkAuth();
+    </script>
+</body>
+</html>
