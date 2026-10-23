@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>KlimaInstall - Zarządzanie Montażami i Serwisem (Wariant 6)</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- LOGOWANIE -->
+        <div id="loginSection" class="card">
+            <h2>System Serwisu Klimatyzacji - Logowanie</h2>
+            <div id="loginError" class="alert error hidden"></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Login:</label>
+                    <input type="text" id="loginInput" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label>Hasło:</label>
+                    <input type="password" id="passwordInput" required autocomplete="current-password">
+                </div>
+                <button type="submit">Zaloguj się</button>
+            </form>
+        </div>
+
+        
+        <div id="appSection" class="card hidden">
+            <header class="app-header">
+                <div>Zalogowano: <strong id="loggedUser"></strong> | Rola: <strong id="loggedRole"></strong></div>
+                <button id="logoutBtn" class="btn-secondary">Wyloguj</button>
+            </header>
+
+            <div id="forceChangeAlert" class="alert warning hidden">
+                <strong>Wymagana zmiana hasła!</strong> Zalogowano hasłem tymczasowym. Proszę ustawić nowe hasło.
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="installationsTab">Montaże Klimatyzacji</button>
+                <button class="tab-btn" data-tab="changePasswordTab">Zmiana Hasła</button>
+                <button class="tab-btn hidden" id="adminTabBtn" data-tab="adminTab">Panel Administratora</button>
+            </div>
+
+            <!-- ZAKŁADKA:MONTAŻE KLIMATYZACJI -->
+            <div id="installationsTab" class="tab-content active">
+                <div id="newInstallationBox" class="card subcard">
+                    <h4>Rejestracja nowej instalacji klimatyzacji</h4>
+                    <form id="installationForm">
+                        <div class="grid-form">
+                            <div class="form-group">
+                                <label>Klient / Obiekt:</label>
+                                <input type="text" id="instClient" required placeholder="np. Jan Kowalski">
+                            </div>
+                            <div class="form-group">
+                                <label>Adres montażu:</label>
+                                <input type="text" id="instAddress" required placeholder="np. ul. Lipowa 10, Gliwice">
+                            </div>
+                            <div class="form-group">
+                                <label>Czynnik chłodniczy:</label>
+                                <select id="instRefrigerant">
+                                    <option value="R32">R32</option>
+                                    <option value="R410A">R410A</option>
+                                    <option value="R290">R290</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Data wykonania:</label>
+                                <input type="date" id="instDate">
+                            </div>
+                        </div>
+
+                        <!--  JEDNOSTKI -->
+                        <div class="units-container">
+                            <div class="units-header">
+                                <strong>Zamontowane jednostki klimatyzacji:</strong>
+                                <button type="button" id="addUnitBtn" class="btn-small">+ Dodaj kolejną jednostkę</button>
+                            </div>
+                            <div id="unitsList">
+                                
+                            </div>
+                        </div>
+
+                        <!-- ZDJĘCIA -->
+                        <div class="form-group" style="margin-top: 15px;">
+                            <label>Zdjęcia z montażu:</label>
+                            <input type="file" id="instPhotos" multiple accept="image/*">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Uwagi techniczne:</label>
+                            <input type="text" id="instNotes" >
+                        </div>
+
+                        <button type="submit">Zapisz pełny montaż w bazie</button>
+                    </form>
+                </div>
+
+                <h4>Rejestr wykonanych instalacji</h4>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Klient i Adres</th>
+                            <th>Zamontowane jednostki (Model i Numer Seryjny)</th>
+                            <th>Czynnik / Data</th>
+                            <th>Zdjęcia</th>
+                            <th>Status</th>
+                            <th>Akcje</th>
+                        </tr>
+                    </thead>
+                    <tbody id="installationsTableBody"></tbody>
+                </table>
+            </div>
+
+            <!-- ZAKŁADKA: ZMIANA HASŁA -->
+            <div id="changePasswordTab" class="tab-content">
+                <h3>Zmiana hasła</h3>
+                <div id="pwdMsg" class="alert hidden"></div>
+                <form id="changePasswordForm">
+                    <div class="form-group">
+                        <label>Aktualne hasło:</label>
+                        <input type="password" id="oldPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nowe hasło:</label>
+                        <input type="password" id="newPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Powtórz nowe hasło:</label>
+                        <input type="password" id="confirmPassword" required>
+                    </div>
+                    <button type="submit">Zmień hasło</button>
+                </form>
+            </div>
+
+            <!-- ZAKŁADKA: PANEL ADMINISTRATORA -->
+            <div id="adminTab" class="tab-content">
+                <h3>Polityka bezpieczeństwa </h3>
+                <form id="policyForm" class="grid-form">
+                    <div class="form-group">
+                        <label>Minimalna długość hasła:</label>
+                        <input type="number" id="settingMinLen" min="8" max="64">
+                    </div>
+                    <div class="form-group">
+                        <label>Ważność hasła (dni):</label>
+                        <input type="number" id="settingExpireDays" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Timeout sesji (minuty):</label>
+                        <input type="number" id="settingSessionTimeout" min="1">
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <label>
+                            <input type="checkbox" id="settingPassphrase">
+                            Wymuś frazę hasłową (min. 3 słowa, spacja lub myślnik)
+                        </label>
+                    </div>
+                    <button type="submit">Zapisz politykę</button>
+                </form>
+
+                <hr>
+
+                <h3>Utwórz konto pracownika </h3>
+                <form id="addUserForm" class="grid-form">
+                    <div class="form-group">
+                        <label>Login:</label>
+                        <input type="text" id="newLogin" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Rola:</label>
+                        <select id="newRole">
+                            <option value="Administrator">Administrator</option>
+                            <option value="Kierownik">Kierownik</option>
+                            <option value="Redaktor">Redaktor (Instalator)</option>
+                            <option value="Czytelnik">Czytelnik (Pracownik biurowy)</option>
+                        </select>
+                    </div>
+                    <button type="submit">Utwórz z hasłem OTP (48h)</button>
+                </form>
+                <div id="otpResult" class="alert info hidden"></div>
+
+                <hr>
+
+                <h3>Użytkownicy w systemie</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Login</th>
+                            <th>Rola</th>
+                            <th>Status</th>
+                            <th>Wymiana hasła</th>
+                            <th>Akcje</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        async function checkAuth() {
+            try {
+                const res = await fetch('/api/me');
+                if (res.ok) {
+                    currentUser = await res.json();
+                    renderLoggedIn();
+                } else {
+                    renderLoggedOut();
+                }
+            } catch (e) {
+                renderLoggedOut();
+            }
+        }
+
+        function renderLoggedIn() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('appSection').classList.remove('hidden');
+            document.getElementById('loggedUser').innerText = currentUser.login;
+            document.getElementById('loggedRole').innerText = currentUser.role;
+
+            if (currentUser.mustChangePassword) {
+                document.getElementById('forceChangeAlert').classList.remove('hidden');
+            } else {
+                document.getElementById('forceChangeAlert').classList.add('hidden');
+            }
+
+            if (currentUser.role === 'Administrator') {
+                document.getElementById('adminTabBtn').classList.remove('hidden');
+                loadAdminData();
+            } else {
+                document.getElementById('adminTabBtn').classList.add('hidden');
+            }
+
+            resetUnitRows();
+            loadInstallations();
+        }
+
+        function renderLoggedOut() {
+            currentUser = null;
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('appSection').classList.add('hidden');
+        }
+
+        // Obsługa jednostek w formularzu
+        const unitsList = document.getElementById('unitsList');
+        function addUnitRow(type = 'Jednostka wewnętrzna', model = '', serial = '') {
+            const div = document.createElement('div');
+            div.className = 'unit-row';
+            div.innerHTML = `
+                    <input type="text" class="unit-type" placeholder="Typ (np. Wewnętrzna Salon / Agregat)" value="${type}" required>
+                    <input type="text" class="unit-model" placeholder="Model (np. GREE Pular Pro 3.5 kW)" value="${model}" required>
+                    <input type="text" class="unit-serial" placeholder="Numer Seryjny (S/N)" value="${serial}" required>
+                    <button type="button" class="btn-small btn-danger" onclick="this.parentElement.remove()">✕</button>
+                `;
+            unitsList.appendChild(div);
+        }
+
+        function resetUnitRows() {
+            unitsList.innerHTML = '';
+            addUnitRow('Jednostka zewnętrzna (Agregat)', '', '');
+            addUnitRow('Jednostka wewnętrzna (Salon)', '', '');
+        }
+
+        document.getElementById('addUnitBtn').addEventListener('click', () => {
+            addUnitRow('Jednostka wewnętrzna (Pokój)', '', '');
+        });
+
+        // Logowanie
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    login: document.getElementById('loginInput').value,
+                    password: document.getElementById('passwordInput').value
+                })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                checkAuth();
+            } else {
+                const err = document.getElementById('loginError');
+                err.innerText = data.error;
+                err.classList.remove('hidden');
+            }
+        });
+
+        // Wylogowanie
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await fetch('/api/logout', { method: 'POST' });
+            renderLoggedOut();
+        });
+
+        // Zmiana hasła
+        document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('pwdMsg');
+            const res = await fetch('/api/change-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    oldPassword: document.getElementById('oldPassword').value,
+                    newPassword: document.getElementById('newPassword').value,
+                    confirmPassword: document.getElementById('confirmPassword').value
+                })
+            });
+            const data = await res.json();
+            msg.className = 'alert ' + (res.ok ? 'success' : 'error');
+            msg.innerText = data.message || data.error;
+            if (res.ok) {
+                document.getElementById('changePasswordForm').reset();
+                document.getElementById('forceChangeAlert').classList.add('hidden');
+            }
+        });
+
+        // Ładowanie listy montaży
+        async function loadInstallations() {
+            const res = await fetch('/api/installations');
+            if (!res.ok) return;
+            const items = await res.json();
+            const tbody = document.getElementById('installationsTableBody');
+            tbody.innerHTML = '';
+
+            const newBox = document.getElementById('newInstallationBox');
+            if (currentUser.role === 'Czytelnik') {
+                newBox.classList.add('hidden');
+            } else {
+                newBox.classList.remove('hidden');
+            }
+
+            items.forEach(i => {
+                let actions = '';
+                if (['Administrator', 'Kierownik'].includes(currentUser.role) && i.status.startsWith('Oczekuje')) {
+                    actions += `<button class="btn-small" onclick="approveInstallation(${i.id})">Zatwierdź</button> `;
+                }
+                if (currentUser.role === 'Administrator') {
+                    actions += `<button class="btn-small btn-danger" onclick="deleteInstallation(${i.id})">Usuń</button>`;
+                }
+                if (!actions) actions = '<span style="color:#777; font-size:12px;">Podgląd</span>';
+
+                // Jednostki - lista
+                let unitsHtml = '<ul class="table-units-list">';
+                if (i.units && i.units.length > 0) {
+                    i.units.forEach(u => {
+                        unitsHtml += `<li><strong>${u.type}:</strong> ${u.model} <br><span class="sn-badge">S/N: ${u.serial}</span></li>`;
+                    });
+                } else if (i.device_model) {
+                    unitsHtml += `<li>${i.device_model}</li>`;
+                }
+                unitsHtml += '</ul>';
+
+                // Fotki - lista
+                let photosHtml = '<div class="photos-thumb-gallery">';
+                if (i.photos && i.photos.length > 0) {
+                    i.photos.forEach(p => {
+                        photosHtml += `<a href="/static/uploads/${p}" target="_blank"><img src="/static/uploads/${p}" class="thumb-img" alt="zdjęcie montażu"></a>`;
+                    });
+                } else {
+                    photosHtml += '<span style="color:#999; font-size:11px;">Brak zdjęć</span>';
+                }
+                photosHtml += '</div>';
+
+                tbody.innerHTML += `
+                        <tr>
+                            <td>${i.id}</td>
+                            <td><strong>${i.client_name}</strong><br><small>${i.address}</small><br><span style="color:#666; font-size:11px;">Monter: ${i.installed_by}</span></td>
+                            <td>${unitsHtml}</td>
+                            <td>Gaz: <strong>${i.refrigerant}</strong><br><small>${i.install_date}</small></td>
+                            <td>${photosHtml}</td>
+                            <td><span class="status-badge">${i.status}</span></td>
+                            <td>${actions}</td>
+                        </tr>
+                    `;
+            });
+        }
+
+        // Zapis formularza 
+        document.getElementById('installationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+           
+            const rows = document.querySelectorAll('.unit-row');
+            const units = [];
+            rows.forEach(r => {
+                const type = r.querySelector('.unit-type').value.trim();
+                const model = r.querySelector('.unit-model').value.trim();
+                const serial = r.querySelector('.unit-serial').value.trim();
+                if (type && model && serial) {
+                    units.push({ type, model, serial });
+                }
+            });
+
+            if (units.length === 0) {
+                alert("Dodaj przynajmniej jedną kompletną jednostkę klimatyzacji (Typ, Model, S/N).");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('clientName', document.getElementById('instClient').value);
+            formData.append('address', document.getElementById('instAddress').value);
+            formData.append('refrigerant', document.getElementById('instRefrigerant').value);
+            formData.append('installDate', document.getElementById('instDate').value);
+            formData.append('notes', document.getElementById('instNotes').value);
+            formData.append('units', JSON.stringify(units));
+
+           
+            const photoInput = document.getElementById('instPhotos');
+            if (photoInput.files.length > 0) {
+                for (let i = 0; i < photoInput.files.length; i++) {
+                    formData.append('photos', photoInput.files[i]);
+                }
+            }
+
+            const res = await fetch('/api/installations', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                document.getElementById('installationForm').reset();
+                resetUnitRows();
+                loadInstallations();
+            } else {
+                alert(data.error);
+            }
+        });
+
+        window.approveInstallation = async (id) => {
+            await fetch(`/api/installations/${id}/approve`, { method: 'PATCH' });
+            loadInstallations();
+        };
+
+        window.deleteInstallation = async (id) => {
+            if (confirm("Usunąć ten rekord instalacji?")) {
+                await fetch(`/api/installations/${id}`, { method: 'DELETE' });
+                loadInstallations();
+            }
+        };
+
+        // Admin
+        async function loadAdminData() {
+            const sRes = await fetch('/api/admin/settings');
+            const settings = await sRes.json();
+            document.getElementById('settingMinLen').value = settings.min_password_length;
+            document.getElementById('settingExpireDays').value = settings.password_expire_days;
+            document.getElementById('settingSessionTimeout').value = settings.session_timeout_minutes;
+            document.getElementById('settingPassphrase').checked = settings.require_passphrase;
+
+            const uRes = await fetch('/api/admin/users');
+            const users = await uRes.json();
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+            users.forEach(u => {
+                tbody.innerHTML += `
+                        <tr>
+                            <td>${u.id}</td>
+                            <td><strong>${u.login}</strong></td>
+                            <td>${u.role}</td>
+                            <td>${u.isActive ? '<span style="color:green">Aktywny</span>' : '<span style="color:red">Zablokowany</span>'}</td>
+                            <td>${u.mustChangePassword ? 'Wymagana' : 'Nie'}</td>
+                            <td>
+                                <button class="btn-small" onclick="toggleActive(${u.id}, ${!u.isActive})">${u.isActive ? 'Zablokuj' : 'Odblokuj'}</button>
+                                <button class="btn-small" onclick="resetPassword(${u.id})">Reset (OTP)</button>
+                                ${u.login !== 'admin' ? `<button class="btn-small btn-danger" onclick="deleteUser(${u.id})">Usuń</button>` : ''}
+                            </td>
+                        </tr>
+                    `;
+            });
+        }
+
+        document.getElementById('policyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await fetch('/api/admin/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    minPasswordLength: document.getElementById('settingMinLen').value,
+                    passwordExpireDays: document.getElementById('settingExpireDays').value,
+                    sessionTimeoutMinutes: document.getElementById('settingSessionTimeout').value,
+                    requirePassphrase: document.getElementById('settingPassphrase').checked
+                })
+            });
+            alert('Polityka zaktualizowana.');
+        });
+
+        document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const res = await fetch('/api/admin/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    login: document.getElementById('newLogin').value,
+                    role: document.getElementById('newRole').value
+                })
+            });
+            const data = await res.json();
+            const otpDiv = document.getElementById('otpResult');
+            if (res.ok) {
+                otpDiv.classList.remove('hidden');
+                otpDiv.innerHTML = `<strong>Konto dodane!</strong> Login: <code>${data.user.login}</code> | Hasło OTP: <code>${data.generatedOTP}</code> (Ważne do: ${data.otpExpiry})`;
+                document.getElementById('addUserForm').reset();
+                loadAdminData();
+            } else {
+                alert(data.error);
+            }
+        });
+
+        window.toggleActive = async (id, isActive) => {
+            await fetch(`/api/admin/users/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ isActive })
+            });
+            loadAdminData();
+        };
+
+        window.resetPassword = async (id) => {
+            const res = await fetch(`/api/admin/users/${id}/reset-password`, { method: 'POST' });
+            const data = await res.json();
+            if (res.ok) {
+                const otpDiv = document.getElementById('otpResult');
+                otpDiv.classList.remove('hidden');
+                otpDiv.innerHTML = `<strong>Hasło zresetowane!</strong> Nowe hasło OTP: <code>${data.generatedOTP}</code> (Ważne do: ${data.otpExpiry})`;
+                loadAdminData();
+            }
+        };
+
+        window.deleteUser = async (id) => {
+            if (confirm("Usunąć użytkownika?")) {
+                await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+                loadAdminData();
+            }
+        };
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        checkAuth();
+    </script>
+</body>
+</html>

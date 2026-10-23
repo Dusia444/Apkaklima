@@ -1,0 +1,248 @@
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #f3f6f9;
+    margin: 0;
+    padding: 20px;
+    color: #222;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.card {
+    background: #fff;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+.subcard {
+    border: 1px solid #e2e8f0;
+    margin-bottom: 20px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+    .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+    }
+
+    .form-group input, .form-group select {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+
+button {
+    background-color: #0284c7;
+    color: white;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+    button:hover {
+        background-color: #0369a1;
+    }
+
+.btn-secondary {
+    background-color: #64748b;
+}
+
+.btn-danger {
+    background-color: #ef4444;
+}
+
+.btn-small {
+    padding: 4px 8px;
+    font-size: 12px;
+    margin-right: 4px;
+}
+
+/* Dynamiczne jednostki klimatyzacji */
+.units-container {
+    background-color: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    padding: 12px;
+    margin-top: 15px;
+}
+
+.units-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.unit-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: center;
+}
+
+.table-units-list {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+    font-size: 13px;
+}
+
+    .table-units-list li {
+        margin-bottom: 6px;
+        padding-bottom: 4px;
+        border-bottom: 1px dashed #eee;
+    }
+
+.sn-badge {
+    background: #e2e8f0;
+    padding: 2px 5px;
+    border-radius: 3px;
+    font-family: monospace;
+    font-size: 11px;
+}
+
+/* Galeria miniatur */
+.photos-thumb-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.thumb-img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+    .thumb-img:hover {
+        transform: scale(1.15);
+    }
+
+.alert {
+    padding: 10px 15px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+}
+
+    .alert.error {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+
+    .alert.warning {
+        background-color: #fef3c7;
+        color: #92400e;
+    }
+
+    .alert.info {
+        background-color: #e0f2fe;
+        color: #075985;
+    }
+
+    .alert.success {
+        background-color: #dcfce7;
+        color: #166534;
+    }
+
+.tabs {
+    display: flex;
+    border-bottom: 2px solid #e2e8f0;
+    margin: 20px 0 15px 0;
+}
+
+.tab-btn {
+    background: none;
+    color: #64748b;
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    margin-right: 15px;
+    padding: 10px 15px;
+}
+
+    .tab-btn.active {
+        color: #0284c7;
+        border-bottom: 3px solid #0284c7;
+    }
+
+.tab-content {
+    display: none;
+}
+
+    .tab-content.active {
+        display: block;
+    }
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+    .data-table th, .data-table td {
+        padding: 10px;
+        border: 1px solid #e2e8f0;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    .data-table th {
+        background-color: #f8fafc;
+    }
+
+.grid-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.checkbox-group {
+    grid-column: span 2;
+}
+
+.test-accounts-info {
+    margin-top: 20px;
+    padding: 12px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.status-badge {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    padding: 3px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+}
